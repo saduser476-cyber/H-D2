@@ -124,11 +124,11 @@ const Game: React.FC<GameProps> = ({ socket, gameState }) => {
           duration: 200,
         });
 
-        const particles = Array.from({ length: 15 }).map(() => ({
-          dx: (Math.random() - 0.5) * 120,
-          dy: (Math.random() - 0.5) * 120,
-          size: 2 + Math.random() * 5,
-          color: Math.random() > 0.4 ? '#990000' : '#ff1111'
+    const particles = Array.from({ length: 40 }).map(() => ({
+          dx: (Math.random() - 0.5) * 200,
+          dy: (Math.random() - 0.5) * 200,
+          size: 4 + Math.random() * 8,
+          color: Math.random() > 0.4 ? '#ff0000' : '#880000'
         }));
 
         effectsRef.current.push({
@@ -137,7 +137,7 @@ const Game: React.FC<GameProps> = ({ socket, gameState }) => {
           x: vPos.x,
           y: vPos.y,
           startTime: now,
-          duration: 1000,
+          duration: 2000, // Longer duration for better impact
           particles
         });
       }
@@ -516,15 +516,7 @@ const Game: React.FC<GameProps> = ({ socket, gameState }) => {
       ctx.restore();
       
       if (me.role === 'killer' && gameState.phase === 'hide') {
-        ctx.fillStyle = 'rgba(0,0,0,0.85)';
-        ctx.fillRect(0, 0, width, height);
-        ctx.fillStyle = '#dc2626';
-        ctx.font = 'bold 36px Orbitron';
-        ctx.textAlign = 'center';
-        ctx.fillText('STAY IN THE DARK', width/2, height/2 - 20);
-        ctx.font = 'bold 20px Orbitron';
-        ctx.fillStyle = '#fff';
-        ctx.fillText(`PREPARING HUNT... ${Math.ceil(gameState.timer)}S`, width/2, height/2 + 30);
+        // CLEAN SCENE: No text in center of screen
       }
     };
 

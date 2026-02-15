@@ -39,22 +39,8 @@ const HUD: React.FC<HUDProps> = ({ gameState }) => {
         </div>
       </div>
 
-      {/* Dynamic Instruction */}
+      {/* Dynamic Instruction Removed for Clean Scene */}
       <div style={{ alignSelf: 'center', transition: 'all 0.5s' }}>
-        {gameState.phase === 'hide' && (
-          <div style={{ backgroundColor: 'rgba(37, 99, 235, 0.2)', border: '1px solid rgba(59, 130, 246, 0.5)', padding: '1.25rem 2.5rem', borderRadius: '1rem', backdropFilter: 'blur(10px)' }}>
-              <p style={{ color: '#60a5fa', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.3em', fontSize: '1.25rem' }}>
-                  {me.role === 'hider' ? 'CONCEAL YOURSELF' : 'THEY ARE CONCEALING'}
-              </p>
-          </div>
-        )}
-        {!me.isAlive && gameState.phase !== 'result' && (
-           <div style={{ backgroundColor: 'rgba(17, 24, 39, 0.8)', border: '1px solid rgba(239, 68, 68, 0.5)', padding: '1.25rem 2.5rem', borderRadius: '1rem', backdropFilter: 'blur(10px)' }}>
-              <p style={{ color: '#dc2626', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.3em', fontSize: '1.25rem' }}>
-                  SIGNAL LOST
-              </p>
-           </div>
-        )}
       </div>
 
       {/* Footer Info */}

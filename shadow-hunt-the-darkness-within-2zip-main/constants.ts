@@ -7,7 +7,7 @@ export const CONFIG = {
   FLASHLIGHT_ANGLE: Math.PI / 2.5, // Sharper triangular beam (~72 degrees)
   HIDER_VISIBILITY_RADIUS: 150,
   INTERPOLATION_SPEED: 15, // Speed of smoothing for remote players
-  SERVER_URL: "https://hide-seek-server-l7u3.onrender.com"
+  SERVER_URL: window.location.origin.includes('5000') ? "http://0.0.0.0:10000" : "https://hide-seek-server-l7u3.onrender.com"
 };
 
 export const MAP_DATA = {
