@@ -356,23 +356,23 @@ const Game: React.FC<GameProps> = ({ socket, gameState }) => {
         if (keysRef.current['KeyD'] || keysRef.current['ArrowRight']) dx += 1;
       }
 
-      if (dx !== 0 || dy !== 0 || localPosRef.current.angle !== lastSentPosRef.current.angle) {
+      if (dx !== 0 || dy !== 0) {
         const mag = Math.sqrt(dx * dx + dy * dy);
         const speed = CONFIG.PLAYER_SPEED * dt;
-        const nx = localPosRef.current.x + (dx !== 0 ? (dx / (mag || 1)) * speed : 0);
-        const ny = localPosRef.current.y + (dy !== 0 ? (dy / (mag || 1)) * speed : 0);
+        const nx = localPosRef.current.x + (dx / mag) * speed;
+        const ny = localPosRef.current.y + (dy / mag) * speed;
 
         if (!checkWallCollision(nx, localPosRef.current.y)) localPosRef.current.x = nx;
         if (!checkWallCollision(localPosRef.current.x, ny)) localPosRef.current.y = ny;
+      }
 
-        const moved = Math.abs(localPosRef.current.x - lastSentPosRef.current.x) > 0.4 || 
-                      Math.abs(localPosRef.current.y - lastSentPosRef.current.y) > 0.4 ||
-                      Math.abs(localPosRef.current.angle - lastSentPosRef.current.angle) > 0.05;
+      const moved = Math.abs(localPosRef.current.x - lastSentPosRef.current.x) > 0.1 || 
+                    Math.abs(localPosRef.current.y - lastSentPosRef.current.y) > 0.1 ||
+                    Math.abs(localPosRef.current.angle - lastSentPosRef.current.angle) > 0.01;
 
-        if (moved) {
-            socket.emit('move', { x: localPosRef.current.x, y: localPosRef.current.y, angle: localPosRef.current.angle });
-            lastSentPosRef.current = { ...localPosRef.current };
-        }
+      if (moved) {
+          socket.emit('move', { x: localPosRef.current.x, y: localPosRef.current.y, angle: localPosRef.current.angle });
+          lastSentPosRef.current = { ...localPosRef.current };
       }
 
       if (me.role === 'killer' && gameState.phase === 'hunt' && me.isAlive) {
@@ -394,35 +394,33 @@ const Game: React.FC<GameProps> = ({ socket, gameState }) => {
       const me = gameState.players.find(p => p.id === gameState.myId);
       if (!me) return;
 
-      const camX = localPosRef.current.x - width / 2;
-      const camY = localPosRef.current.y - height / 2;
+      const camX = Math.round(localPosRef.current.x - width / 2);
+      const camY = Math.round(localPosRef.current.y - height / 2);
 
       ctx.fillStyle = '#010101';
       ctx.fillRect(0, 0, width, height);
 
       let maskApplied = false;
       if (!(me.role === 'killer' && gameState.phase === 'hide')) {
-        const dCanvas = document.createElement('canvas');
-        dCanvas.width = width; dCanvas.height = height;
-        const dctx = dCanvas.getContext('2d')!;
-        dctx.fillStyle = 'rgba(0,0,0,0.985)';
-        dctx.fillRect(0,0,width,height);
-        dctx.globalCompositeOperation = 'destination-out';
+        // Use a simple mask instead of creating a new canvas every frame for performance
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.985)';
+        ctx.fillRect(0, 0, width, height);
+        ctx.globalCompositeOperation = 'destination-out';
 
         if (me.role === 'killer') {
-          dctx.beginPath();
-          dctx.moveTo(width/2, height/2);
-          dctx.arc(width/2, height/2, CONFIG.FLASHLIGHT_RANGE, localPosRef.current.angle - CONFIG.FLASHLIGHT_ANGLE/2, localPosRef.current.angle + CONFIG.FLASHLIGHT_ANGLE/2);
-          dctx.closePath();
-          dctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(width / 2, height / 2);
+          ctx.arc(width / 2, height / 2, CONFIG.FLASHLIGHT_RANGE, localPosRef.current.angle - CONFIG.FLASHLIGHT_ANGLE / 2, localPosRef.current.angle + CONFIG.FLASHLIGHT_ANGLE / 2);
+          ctx.closePath();
+          ctx.fill();
         } else {
-          const g = dctx.createRadialGradient(width/2, height/2, 0, width/2, height/2, CONFIG.HIDER_VISIBILITY_RADIUS);
+          const g = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, CONFIG.HIDER_VISIBILITY_RADIUS);
           g.addColorStop(0, 'white'); g.addColorStop(1, 'transparent');
-          dctx.fillStyle = g;
-          dctx.beginPath(); dctx.arc(width/2, height/2, CONFIG.HIDER_VISIBILITY_RADIUS, 0, Math.PI*2); dctx.fill();
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(width / 2, height / 2, CONFIG.HIDER_VISIBILITY_RADIUS, 0, Math.PI * 2); ctx.fill();
         }
-        
-        ctx.drawImage(dCanvas, 0, 0);
+        ctx.restore();
         maskApplied = true;
       } else {
         ctx.fillStyle = 'black';
